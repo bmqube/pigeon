@@ -1,0 +1,22 @@
+# Go binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Go coverage
+*.out
+
+# Build output
+pigeon
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
