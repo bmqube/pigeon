@@ -3,19 +3,23 @@ package server
 import (
 	"fmt"
 	"net"
+
+	"github.com/bmqube/pigeon/connection"
+	"github.com/bmqube/pigeon/subscription"
 )
 
 type Server struct {
 	Address string
 	handler *ConnectionHandler
-	Subs    *SubscriptionManager
-	Manager *ConnectionManager
+	Subs    *subscription.SubscriptionManager
+	Manager *connection.ConnectionManager
 }
 
 func NewServer(address string) *Server {
 	s := &Server{
 		Address: address,
-		Subs:    NewSubscriptionManager(),
+		Subs:    subscription.NewSubscriptionManager(),
+		Manager: connection.NewConnectionManager(),
 	}
 
 	s.handler = NewConnectionHandler(s)

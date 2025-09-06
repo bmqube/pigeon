@@ -4,20 +4,16 @@ import (
 	"bytes"
 	"errors"
 	"strings"
+
+	"github.com/bmqube/pigeon/types"
 )
 
-type Message struct {
-	Command string
-	Args    []string
-	Payload string
-}
-
-func Deserialize(data []byte) (*Message, error) {
+func Deserialize(data []byte) (*types.Message, error) {
 	reader := bytes.NewReader(data)
 
 	rawCommandAndArgs, err := readLine(reader)
 	if err != nil {
-		return &Message{}, err
+		return &types.Message{}, err
 	}
 
 	rawPayload, _ := readLine(reader)
@@ -26,13 +22,13 @@ func Deserialize(data []byte) (*Message, error) {
 	payload := string(rawPayload)
 
 	if len(commandAndArgs) < 1 {
-		return &Message{}, errors.New("Invalid number of arguments")
+		return &types.Message{}, errors.New("Invalid number of arguments")
 	}
 
 	command := strings.ToUpper(commandAndArgs[0])
 	args := commandAndArgs[1:]
 
-	return &Message{
+	return &types.Message{
 		Command: command,
 		Args:    args,
 		Payload: payload,

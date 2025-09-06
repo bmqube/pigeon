@@ -1,24 +1,21 @@
-package server
+package subscription
 
 import (
 	"net"
 	"sync"
-)
 
-type Subscription struct {
-	SID  int
-	Conn net.Conn
-}
+	"github.com/bmqube/pigeon/types"
+)
 
 type SubscriptionManager struct {
 	mu    sync.RWMutex
-	subs  map[string]map[net.Conn]map[int]*Subscription
+	subs  map[string]map[net.Conn]map[int]*types.Subscription
 	index map[net.Conn]map[int]string
 }
 
 func NewSubscriptionManager() *SubscriptionManager {
 	return &SubscriptionManager{
-		subs:  make(map[string]map[net.Conn]map[int]*Subscription),
+		subs:  make(map[string]map[net.Conn]map[int]*types.Subscription),
 		index: make(map[net.Conn]map[int]string),
 	}
 }
@@ -27,17 +24,17 @@ func (sm *SubscriptionManager) Subscribe(subject string, conn net.Conn, sid int)
 	sm.mu.Lock()
 	defer sm.mu.Unlock()
 
-	sub := &Subscription{
+	sub := &types.Subscription{
 		SID:  sid,
 		Conn: conn,
 	}
 
 	if sm.subs[subject] == nil {
-		sm.subs[subject] = make(map[net.Conn]map[int]*Subscription)
+		sm.subs[subject] = make(map[net.Conn]map[int]*types.Subscription)
 	}
 
 	if sm.subs[subject][conn] == nil {
-		sm.subs[subject][conn] = make(map[int]*Subscription)
+		sm.subs[subject][conn] = make(map[int]*types.Subscription)
 	}
 
 	if sm.index[conn] == nil {
@@ -48,12 +45,12 @@ func (sm *SubscriptionManager) Subscribe(subject string, conn net.Conn, sid int)
 	sm.index[conn][sid] = subject
 }
 
-func (sm *SubscriptionManager) GetSubscriptions(subject string) []*Subscription {
+func (sm *SubscriptionManager) GetSubscriptions(subject string) []*types.Subscription {
 	sm.mu.RLock()
 	defer sm.mu.RUnlock()
 
 	conns := sm.subs[subject]
-	result := make([]*Subscription, 0)
+	result := make([]*types.Subscription, 0)
 	for _, sids := range conns {
 		for _, sub := range sids {
 			result = append(result, sub)

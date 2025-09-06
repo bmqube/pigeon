@@ -51,9 +51,9 @@ func (ch *ConnectionHandler) init(conn net.Conn) error {
 		return err
 	}
 
-	clinetIP := conn.RemoteAddr().(*net.TCPAddr).IP.String()
+	clientIP := conn.RemoteAddr().(*net.TCPAddr).IP.String()
 
-	data := fmt.Sprintf(`INFO {"host": "%s", "port": "42069","client_ip": "%s"}`+"\r\n", hostIP, clinetIP)
+	data := fmt.Sprintf(`INFO {"host": "%s", "port": "42069","client_ip": "%s"}`+"\r\n", hostIP, clientIP)
 
 	conn.Write([]byte(data))
 
@@ -77,7 +77,7 @@ func (ch *ConnectionHandler) processRequest(conn net.Conn) error {
 	}
 
 	command := ch.registry.Get(parsedData.Command)
-	command.Excute(conn)
+	command.Excute(conn, *parsedData, ch.s.Subs)
 
 	return nil
 }

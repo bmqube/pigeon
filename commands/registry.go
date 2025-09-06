@@ -9,7 +9,10 @@ func NewRegistry() *Registry {
 		commands: make(map[string]Command),
 	}
 	cr.registerCommands("PING", &PingCommand{})
+	cr.registerCommands("PONG", &PongCommand{})
 	cr.registerCommands("CONNECT", &ConnectCommand{})
+	cr.registerCommands("PUB", &PubCommand{})
+	cr.registerCommands("SUB", &SubCommand{})
 
 	return cr
 }
