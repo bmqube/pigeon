@@ -1,23 +1,26 @@
-package utils
+package server
 
 import (
 	"fmt"
 	"net"
 
 	"github.com/bmqube/pigeon/commands"
+	"github.com/bmqube/pigeon/protocol"
 )
 
 type ConnectionHandler struct {
+	s        *Server
 	registry *commands.Registry
 }
 
-func NewConnectionHandler() *ConnectionHandler {
+func NewConnectionHandler(s *Server) *ConnectionHandler {
 	return &ConnectionHandler{
 		registry: commands.NewRegistry(),
+		s:        s,
 	}
 }
 
-func (ch *ConnectionHandler) HandleConnection(conn net.Conn) {
+func (ch *ConnectionHandler) Handle(conn net.Conn) {
 	err := ch.init(conn)
 
 	if err != nil {
@@ -58,6 +61,8 @@ func (ch *ConnectionHandler) init(conn net.Conn) error {
 }
 
 func (ch *ConnectionHandler) processRequest(conn net.Conn) error {
+	ch.s.Manager.Update(conn)
+
 	data := make([]byte, 1024)
 	_, err := conn.Read(data)
 
@@ -65,13 +70,13 @@ func (ch *ConnectionHandler) processRequest(conn net.Conn) error {
 		return err
 	}
 
-	parsedData, err := Deserialize(data)
+	parsedData, err := protocol.Deserialize(data)
 
 	if err != nil {
 		return err
 	}
 
-	command := ch.registry.Get(parsedData.command)
+	command := ch.registry.Get(parsedData.Command)
 	command.Excute(conn)
 
 	return nil

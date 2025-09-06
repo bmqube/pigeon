@@ -1,4 +1,4 @@
-package utils
+package protocol
 
 import (
 	"bytes"
@@ -7,9 +7,9 @@ import (
 )
 
 type Message struct {
-	command string
-	args    []string
-	payload string
+	Command string
+	Args    []string
+	Payload string
 }
 
 func Deserialize(data []byte) (*Message, error) {
@@ -33,9 +33,9 @@ func Deserialize(data []byte) (*Message, error) {
 	args := commandAndArgs[1:]
 
 	return &Message{
-		command: command,
-		args:    args,
-		payload: payload,
+		Command: command,
+		Args:    args,
+		Payload: payload,
 	}, nil
 }
 
