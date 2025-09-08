@@ -8,6 +8,6 @@ import (
 )
 
 type Command interface {
-	Excute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager)
+	Execute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager)
 	ValidateArgs(message types.Message) error
 }

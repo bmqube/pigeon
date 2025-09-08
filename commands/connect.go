@@ -10,7 +10,7 @@ import (
 type ConnectCommand struct {
 }
 
-func (cmd *ConnectCommand) Excute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
+func (cmd *ConnectCommand) Execute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
 	conn.Write([]byte("+OK\r\n"))
 }
 

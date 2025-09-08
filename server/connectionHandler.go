@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bufio"
 	"fmt"
 	"net"
 
@@ -63,21 +64,20 @@ func (ch *ConnectionHandler) init(conn net.Conn) error {
 func (ch *ConnectionHandler) processRequest(conn net.Conn) error {
 	ch.s.Manager.Update(conn)
 
-	data := make([]byte, 1024)
-	_, err := conn.Read(data)
+	reader := bufio.NewReader(conn)
 
-	if err != nil {
-		return err
-	}
-
-	parsedData, err := protocol.Deserialize(data)
-
+	parsedData, err := protocol.Deserialize(reader)
 	if err != nil {
 		return err
 	}
 
 	command := ch.registry.Get(parsedData.Command)
-	command.Excute(conn, *parsedData, ch.s.Subs)
+	if command == nil {
+		conn.Write([]byte("-ERR unknown command\r\n"))
+		return nil
+	}
+
+	command.Execute(conn, *parsedData, ch.s.Subs)
 
 	return nil
 }

@@ -1,26 +1,29 @@
 package protocol
 
 import (
-	"bytes"
+	"bufio"
 	"errors"
+	"io"
+	"strconv"
 	"strings"
 
 	"github.com/bmqube/pigeon/types"
 )
 
-func Deserialize(data []byte) (*types.Message, error) {
-	reader := bytes.NewReader(data)
+func Deserialize(reader io.Reader) (*types.Message, error) {
+	bufReader, ok := reader.(*bufio.Reader)
+	if !ok {
+		bufReader = bufio.NewReader(reader)
+	}
 
-	rawCommandAndArgs, err := readLine(reader)
+	// Read the command line
+	cmdLine, err := bufReader.ReadString('\n')
 	if err != nil {
 		return &types.Message{}, err
 	}
 
-	rawPayload, _ := readLine(reader)
-
-	commandAndArgs := strings.Split(string(rawCommandAndArgs), " ")
-	payload := string(rawPayload)
-
+	cmdLine = strings.TrimRight(cmdLine, "\r\n")
+	commandAndArgs := strings.Fields(cmdLine)
 	if len(commandAndArgs) < 1 {
 		return &types.Message{}, errors.New("Invalid number of arguments")
 	}
@@ -28,28 +31,23 @@ func Deserialize(data []byte) (*types.Message, error) {
 	command := strings.ToUpper(commandAndArgs[0])
 	args := commandAndArgs[1:]
 
-	return &types.Message{
+	msg := &types.Message{
 		Command: command,
 		Args:    args,
-		Payload: payload,
-	}, nil
-}
+	}
 
-func readLine(reader *bytes.Reader) ([]byte, error) {
-	var line []byte
-	for {
-		ch, err := reader.ReadByte()
-		if err != nil {
-			return nil, err
+	// Special handling for PUB: expect payload after command line
+	if command == "PUB" && len(args) >= 2 {
+		sizeIdx := len(args) - 1
+		size, err := strconv.Atoi(args[sizeIdx])
+		if err == nil && size > 0 {
+			payload := make([]byte, size+2) // +2 for \r\n
+			_, err := io.ReadFull(bufReader, payload)
+			if err == nil {
+				msg.Payload = string(payload[:size])
+			}
 		}
-		if ch == '\r' {
-			break
-		}
-		line = append(line, ch)
 	}
-	// Expecting '\n' after '\r'
-	if ch, err := reader.ReadByte(); err != nil || ch != '\n' {
-		return nil, err
-	}
-	return line, nil
+
+	return msg, nil
 }

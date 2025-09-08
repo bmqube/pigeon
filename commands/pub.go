@@ -13,7 +13,7 @@ import (
 type PubCommand struct {
 }
 
-func (cmd *PubCommand) Excute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
+func (cmd *PubCommand) Execute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
 	if err := cmd.ValidateArgs(message); err != nil {
 		conn.Write([]byte(err.Error()))
 		return
@@ -22,6 +22,8 @@ func (cmd *PubCommand) Excute(conn net.Conn, message types.Message, sm *subscrip
 	subject := message.Args[0]
 	length := message.Args[1]
 	subs := sm.GetSubscriptions(subject)
+
+	conn.Write([]byte("+OK\r\n"))
 
 	for _, sub := range subs {
 		msg := fmt.Sprintf("MSG %s %d %s\r\n%s\r\n",
@@ -34,8 +36,6 @@ func (cmd *PubCommand) Excute(conn net.Conn, message types.Message, sm *subscrip
 			continue
 		}
 	}
-
-	conn.Write([]byte("+OK\r\n"))
 }
 
 func (cmd *PubCommand) ValidateArgs(message types.Message) error {

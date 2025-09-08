@@ -12,7 +12,7 @@ import (
 type SubCommand struct {
 }
 
-func (cmd *SubCommand) Excute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
+func (cmd *SubCommand) Execute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
 	if err := cmd.ValidateArgs(message); err != nil {
 		conn.Write([]byte(err.Error()))
 

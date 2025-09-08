@@ -11,7 +11,7 @@ import (
 type PongCommand struct {
 }
 
-func (cmd *PongCommand) Excute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
+func (cmd *PongCommand) Execute(conn net.Conn, message types.Message, sm *subscription.SubscriptionManager) {
 	conn.Write([]byte("PING\r\n"))
 }
 
